@@ -10,50 +10,53 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RestController // не совсем помню, для чего данная аннотация, но насколько я помню,
-// это мостик соединения наших запросов пот клиента в нашу программу
+@RestController
 public class UserController {
-
     private final Logger log = LoggerFactory.getLogger(UserController.class);
-
     private final UserService userService;
 
     public UserController(UserService userService) {
         this.userService = userService;
     }
 
-
     @GetMapping("/users")
-    public List<UserDTO> getAllUsers() {
+    public List<UserDto> getAllUsers(
+            @RequestParam(value = "name", required = false) String name,
+            @RequestParam(value = "maxAge", required = false) Integer maxAge) {
         log.info("REST request to get all users");
-        return userService.getAllUsers();
+        return userService.getUsers(name, maxAge);
     }
 
     @PostMapping("/users")
-/*
-Здесь буду писать свой разбор данного метода
-PostMapping - это аннотация, для случаев, если мы создаем какой либо объект или добавляем
-ResponseEntity - это определенный тип, но только вот не совсем помню какой и для чего он
-по логике мы должны вернуть после создания самого пользователя
-RequestBody - это нужно чтобы мы указали что при использовании данного метода будет тело запроса с полями UserDTO
-@Valid - аннотация валидности нашего тело
-чтобы все поля, соответствовали валидности классу UserDTO, т.е. они должны соответствования требованиям нашим указынным аннотациям в UserDto
- */
+    public ResponseEntity<UserDto> createUser(@RequestBody @Valid UserDto userCreate) {
+        log.info("REST request to save user : {}", userCreate);
+        var createdUser = userService.createUser(userCreate);
 
-
-    public ResponseEntity<UserDTO> createUser(@RequestBody @Valid UserDTO userCreate) {
-        log.info("REST request to save user : {}", userCreate); // Логируем
-        var createdUser = userService.createUser(userCreate); // создаем пользователя через сервис,
-        /*
-        Только у меня ход мыслей, а в данном классе, данный метод что возвращает Json формат или Java объект
-        может быть ResponseEntity нужен для того чтобы вернуть Json формат?
-        или он нужен для того чтобы, указать статус создания  201 ?
-         */
         return ResponseEntity
-                .status(HttpStatus.CREATED) // возвращаем статус 201
-                .header("springbootmvc", "Module") // указываем заголов header
-                .body(createdUser); // возвращаем само тело, я так понимаю если мы возвращаем тело, то возвращает он Json формат, только нужно вспомнить что такое ResponseEntity
+                .status(HttpStatus.CREATED)
+                .header("springbootmvc", "Module")
+                .body(createdUser);
     }
 
+    @GetMapping("/users/{id}")
+    public UserDto findUserById(@PathVariable("id") Long id) {
+        log.info("REST request to get user : {}", id);
+        return userService.findUserById(id);
+    }
 
+    @DeleteMapping("/users/{id}")
+    public ResponseEntity<Void> deleteUserById(@PathVariable("id") Long id) {
+        log.info("REST request to delete user : {}", id);
+        userService.deleteUserById(id);
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .header("springbootmvc", "Module")
+                .build();
+    }
+
+    @PutMapping("/users/{id}")
+    public UserDto updateUser(@PathVariable("id") @Valid Long id, @RequestBody @Valid UserDto userUpdate) {
+        log.info("REST request to update user : {}", id);
+        return userService.updateUser(id, userUpdate);
+    }
 }
