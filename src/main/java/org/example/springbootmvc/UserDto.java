@@ -1,11 +1,13 @@
 package org.example.springbootmvc;
 
 import jakarta.validation.constraints.*;
+import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class UserDTO {
+@NoArgsConstructor
+public class UserDto {
 
     @Null
     private Long id;
@@ -15,7 +17,8 @@ public class UserDTO {
     @NotBlank
     private String name;
 
-    @Email // здесь подробнее по поводу данной аннотации
+    @Email
+    // здесь можно улучшить и выполнить проверку уникальности email
     @NotNull
     @NotBlank
     private String email;
@@ -26,14 +29,14 @@ public class UserDTO {
     private Integer age;
 
 
-    private List<PetDTO> pets;
+    private List<PetDto> pets;
 
-    public UserDTO(Long id, String name, String email, Integer age, List<PetDTO> pets) {
+    public UserDto(Long id, String name, String email, Integer age, List<PetDto> pets) {
         this.id = id;
         this.name = name;
         this.email = email;
         this.age = age;
-        this.pets = pets != null ? pets : new ArrayList<>(); // сюда будем складывать наших питомцев
+        this.pets = pets != null ? pets : new ArrayList<>();
     }
 
     public Long getId() {
@@ -68,11 +71,22 @@ public class UserDTO {
         this.age = age;
     }
 
-    public List<PetDTO> getPets() {
+    public List<PetDto> getPets() {
         return pets;
     }
 
-    public void setPets(List<PetDTO> pets) {
+    public void setPets(List<PetDto> pets) {
         this.pets = pets;
+    }
+
+    @Override
+    public String toString() {
+        return "UserDTO{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", email='" + email + '\'' +
+                ", age=" + age +
+                ", pets=" + pets +
+                '}';
     }
 }
